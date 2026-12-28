@@ -1,0 +1,11 @@
+method,known_full,known_early,known_cal,unseen_full,unseen_early,unseen_cal,front_accuracy,front_calibration,front_calibration_unseen
+bootstrap,3.964,11.1099,53.3987,4.7427,12.9571,59.3229,False,False,False
+linear_trend,4.0824,4.4136,12.3856,4.6607,4.2939,10.625,False,True,True
+mp_copula,3.2776,4.5717,6.732,5.1437,5.6559,11.0937,False,True,False
+mp_parametric,4.4874,9.2298,16.8627,5.8381,15.5519,35.625,False,False,False
+pfn_direct,3.2617,4.5843,6.3399,5.1015,5.624,10.8854,False,True,False
+power_law,5.7398,6.0914,14.6405,6.814,6.8254,14.2708,False,False,False
+random_forest,1.3755,3.4202,22.6144,2.764,4.05,26.9271,True,True,True
+ridge,2.9042,4.0661,20.4902,5.2997,4.1449,39.5313,False,True,False
+xgboost,1.4886,3.5285,32.1895,2.5693,4.0922,43.5417,False,False,False
+xgboost_trend,3.2653,4.5888,30.4902,6.3626,6.6486,49.3229,False,False,False

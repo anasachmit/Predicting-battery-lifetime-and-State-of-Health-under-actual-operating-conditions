@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """F.5 - le PFN en regime de budget reduit. ELIMINATOIRE.
 
-Le pipeline officiel re-entraine chaque soumission avec moins de cellules et des
-cycles de debut de vie seulement, et ce run porte le bonus de data-efficiency.
+On re-ajuste chaque modele avec moins de cellules et des cycles de debut de vie
+seulement, pour mesurer son efficacite en donnees.
 C'est le regime qui a tue L4 : excellent sur trajectoires completes, 154 % d'APE
 mediane a 95 % de troncature.
 
@@ -11,7 +11,7 @@ reduit il recevra 3 cellules tronquees.
 
 Ce qui est degrade, c'est le CONTEXTE - pas la verite. La cellule retiree reste
 evaluee sur sa trajectoire complete, parce que c'est bien la trajectoire
-complete que le challenge note.
+complete que l'on cherche a predire.
 
 Critere, pose dans VERDICT.md AVANT execution : le PFN remplace v3 si, dans TOUS
 les regimes, son RMSE median est <= a celui de v3, son RMSE pire cas est < a
@@ -23,10 +23,9 @@ import itertools
 
 import numpy as np
 import pandas as pd
-import torch
 
 from ..config import RESULTS
-from ..metrics import evaluate_cell_scoped
+from ..evaluation.metrics import evaluate_cell_scoped
 from .real_theta import load_real_cells
 from .l4_retest import fit_joint, carte_conditions, predicteur
 from .f2_reel import predit_pfn, fit_baseline, predit_baseline

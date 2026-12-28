@@ -43,7 +43,7 @@ def nk_from_sohk(s0, b, soh_k, p=FADE_P):
 def l3_trajectory(n, s0, b, soh_k, g, tau_frac, p=FADE_P):
     """Trajectoire L3 propre, sans bruit ni borne.
 
-    `p` par defaut a 0.8 (valeur du baseline officiel) pour que les appels
+    `p` par defaut a 0.8 (valeur de la baseline en loi puissance) pour que les appels
     existants restent valides ; le prior le tire desormais dans [0.40, 1.00].
     """
     n = np.asarray(n, float)

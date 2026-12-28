@@ -20,7 +20,7 @@ C.2  BORNE DE PERFORMANCE. Le meme ajustement par moindres carres, en
      la forme de b(T). C'est le plancher que le PFN devra battre. S'il ne le
      bat pas dans ce monde-la, il ne le battra pas sur le reel.
 
-Protocole d'ajustement - identique a celui du modele soumis, et c'est
+Protocole d'ajustement - identique a celui du modele de reference, et c'est
 deliberé : s0 mesure par cellule sur les cycles <= 10, (SOH_k, g, tau_frac)
 communs aux 6 cellules, un b par cellule, puis carte ln b = w0 + w1 * 1000/T_K.
 Un protocole plus riche donnerait une borne plus haute et flatterait le PFN.
@@ -63,7 +63,7 @@ def fit_joint_l3(cells, seed=0, n_restarts=4, p_free=False):
     """(SOH_k, g, tau_frac) communs + un b par cellule, moindres carres.
 
     `p_free=False` fige l'exposant a 0.8 : c'est EXACTEMENT ce que fait le
-    modele soumis, donc la borne honnete a battre. `p_free=True` donne la
+    modele de reference, donc la borne honnete a battre. `p_free=True` donne la
     borne d'un estimateur classique plus fort, qui sait que l'exposant varie.
     Les deux sont rapportees : ne montrer que la premiere flatterait le PFN.
     """
@@ -120,7 +120,7 @@ def fit_joint_l3(cells, seed=0, n_restarts=4, p_free=False):
 
 
 def fit_arrhenius(T, b):
-    """ln b = w0 + w1 * 1000 / T_K, comme le modele soumis."""
+    """ln b = w0 + w1 * 1000 / T_K, comme le modele de reference."""
     Tk = np.asarray(T, float) + 273.15
     X = np.column_stack([np.ones(len(Tk)), 1000.0 / Tk])
     w, *_ = np.linalg.lstsq(X, np.log(np.asarray(b, float)), rcond=None)
@@ -328,7 +328,7 @@ def loco_bound(n_labs=60, seed=99, cfg=DEFAULT, verbose=True, p_free=False):
     """Borne de performance : L3 + Arrhenius, en leave-one-cell-out.
 
     La cellule retiree est predite a partir des 5 autres, exactement comme le
-    modele soumis le fait sur le reel. La reference est la trajectoire latente
+    modele de reference le fait sur le reel. La reference est la trajectoire latente
     de la cellule retiree, ERREUR DE MODELE COMPRISE, sur le perimetre note
     SOH >= 70 %.
 
@@ -426,7 +426,7 @@ if __name__ == "__main__":
     print("=== C.1bis  recuperation stratifiee par profondeur des essais ===")
     print(out["strates"].to_string(index=False))
     print()
-    print("=== C.2a borne : L3 + Arrhenius, p FIGE a 0.8 (le modele soumis) ===")
+    print("=== C.2a borne : L3 + Arrhenius, p FIGE a 0.8 (le modele de reference) ===")
     print(out["resume_borne"].to_string(index=False))
     print()
     print("=== C.2b borne : idem mais p LIBRE (estimateur classique renforce) ===")

@@ -11,7 +11,7 @@ au moment du test de couverture.
 --------------------------------------------------------------------------
 CE QUE CE PRIOR EST CENSE REGLER
 --------------------------------------------------------------------------
-Le biais dominant du modele soumis (v3) est la forme supposee de b(T). Mesuree
+Le biais dominant du modele de reference (v3) est la forme supposee de b(T). Mesuree
 sur les six cellules cible, l'energie d'activation apparente n'est pas
 constante : elle vaut ~0 kJ/mol de 25 a 35 degC, puis 22 a 26 de 35 a 45, puis
 32 a 36 de 45 a 55 (chiffres du banc ; la reproduction par ajustement conjoint
@@ -29,7 +29,7 @@ melange. Le melange de l'etape A.1 est donc le mecanisme du gain attendu, pas
 un detail de reglage.
 
 --------------------------------------------------------------------------
-LOI GENERATIVE (L3, identique au modele soumis)
+LOI GENERATIVE (L3, identique au modele de reference)
 --------------------------------------------------------------------------
 Par cellule :
 
@@ -45,7 +45,7 @@ independantes :
     ln b(T, C) = ln b_ref + f_struct(T) - f_struct(T_ref) + w2 * ln(C / C_ref)
 
 `f_struct` est tiree parmi trois familles (A.1). C'est la seule difference de
-fond avec le modele soumis, qui impose f_struct = Arrhenius.
+fond avec le modele de reference, qui impose f_struct = Arrhenius.
 
 --------------------------------------------------------------------------
 DEUX ECARTS ASSUMES PAR RAPPORT AU CAHIER DES CHARGES
@@ -79,7 +79,7 @@ from dataclasses import dataclass, field, asdict
 import numpy as np
 
 R_GAS = 8.314e-3          # kJ / (mol K)
-FADE_P = 0.8              # exposant du baseline officiel, conserve comme REPERE
+FADE_P = 0.8              # exposant de la baseline en loi puissance, conserve comme REPERE
 N_REF = 1000.0            # cycle de reference de l'echelle de perte (voir L_REF)
 T_REF_C = 40.0            # milieu du domaine note [25, 55] degC
 C_REF = float(np.sqrt(0.5))   # centre geometrique de [0.5, 1.0]
@@ -122,7 +122,7 @@ REAL_L_WHEELER = (10.37, 23.34)
 # puis raide. C'est le fait que le melange de structures doit representer.
 
 # --- exposant de la loi de base ---------------------------------------------
-# Ajustements individuels des 44 cellules, exposant LIBRE. Le baseline officiel
+# Ajustements individuels des 44 cellules, exposant LIBRE. La baseline en loi puissance
 # le fige a 0.8 ; la mesure ne soutient pas cette valeur.
 #     cible   [0.44, 0.59]  mediane 0.53
 #     SNL     [0.50, 0.95]  mediane 0.66
@@ -186,8 +186,8 @@ STRUCTURE_WEIGHTS = (0.45, 0.45, 0.10)
 """Poids du melange de structures. Justification.
 
 **Arrhenius, 0.45.** C'est le modele physique standard de la degradation
-thermiquement activee : celui que suppose le baseline officiel, celui que
-suppose la carte de conditions du modele soumis, et celui de la quasi-totalite
+thermiquement activee : celui que suppose la baseline en loi puissance, celui que
+suppose la carte de conditions du modele de reference, et celui de la quasi-totalite
 de la litterature LFP. Lui donner un poids faible reviendrait a affirmer que
 notre mesure sur 6 cellules pese plus lourd que ce corpus. Elle ne le peut pas.
 
@@ -216,7 +216,7 @@ fait tout l'interet du melange.
 # Energie d'activation apparente, kJ/mol. Borne haute 45 : la mesure la plus
 # raide du banc est 36 kJ/mol (45 -> 55 degC), la borne laisse 25 % de marge.
 # Borne basse 0 : b ne decroit jamais avec T (monotonie exigee par la physique
-# et par l'auto-controle de plausibilite du modele soumis).
+# et par l'auto-controle de plausibilite du modele de reference).
 EA_ARRHENIUS = (0.0, 45.0)
 EA_HAUTE_CHARNIERE = (15.0, 45.0)   # pente haute de la charniere (cahier des charges)
 T_BASCULE = (30.0, 45.0)            # point de bascule, degC (cahier des charges)
@@ -339,7 +339,7 @@ class PriorConfig:
     # donnerait [0.18, 1.21], or p > 1 fait doublon avec le terme de knee (la
     # loi de base accelererait toute seule) et p < 0.4 n'a pas de sens
     # physique. Les bornes retenues sont les bornes PHYSIQUES du mecanisme :
-    # 0.5 = croissance de SEI limitee par diffusion, 0.8 = baseline officiel,
+    # 0.5 = croissance de SEI limitee par diffusion, 0.8 = baseline en loi puissance,
     # 1.0 = perte proportionnelle au cycle. La mesure [0.44, 0.95] y tient.
     #
     # PLAGE FIGEE le 2026-08-25. Decision prise sur la COUVERTURE seule :
@@ -452,7 +452,7 @@ class PriorConfig:
     couverture_range: tuple = field(
         default_factory=lambda: widen(*REAL_COVERAGE, clip=(0.3, 1.0)))
     n_trous_range: tuple = (0, 6)          # nb de blocs de cycles manquants
-    n_max_absolu: int = 12000              # meme horizon que le modele soumis
+    n_max_absolu: int = 12000              # meme horizon que le modele de reference
 
     # --- A.4 design des points (T, C) -------------------------------------
     n_cellules: int = 6

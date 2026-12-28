@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""F.2 - leave-one-cell-out sur les SIX CELLULES REELLES du challenge.
+"""F.2 - leave-one-cell-out sur les SIX CELLULES REELLES cibles.
 
 C'est le seul test de la branche qui porte sur les cellules cible et non sur des
 laboratoires synthetiques. Trois modeles y sont compares dans des conditions
@@ -8,10 +8,9 @@ strictement identiques :
     PFN       le reseau pre-entraine sur le prior, qui ne voit les 5 cellules
               d'entrainement que comme CONTEXTE - aucun ajustement, un seul
               passage avant
-    v3        le modele soumis (L3, exposant fige a 0.8, carte d'Arrhenius),
+    v3        le modele de reference (L3, exposant fige a 0.8, carte d'Arrhenius),
               reajuste sur les 5 memes cellules
-    baseline  le baseline officiel refite sur les 5 memes cellules, jamais son
-              score publie
+    baseline  la baseline en loi puissance, refitee sur les 5 memes cellules
 
 Protocole, identique pour les trois
 -----------------------------------
@@ -31,7 +30,7 @@ import pandas as pd
 import torch
 
 from ..config import RESULTS
-from ..metrics import evaluate_cell_scoped
+from ..evaluation.metrics import evaluate_cell_scoped
 from .data import normalise, denormalise_soh
 from .evaluate import GRILLE_EVAL
 from .real_theta import load_real_cells
@@ -82,7 +81,7 @@ def predit_pfn(modele, cellules_contexte, T_req, C_req, n_ctx=32, seed=0,
 
 # -------------------------------------------------------------- baseline ---
 def fit_baseline(cellules):
-    """Reimplementation fidele de my_model/model_example.py."""
+    """Loi puissance n^0.8 + carte (T, C) log-lineaire."""
     lignes = []
     for c in cellules:
         n, y = c["n"], c["y"]

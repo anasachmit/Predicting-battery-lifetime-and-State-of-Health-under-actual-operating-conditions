@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Secrets and editor files
+.env
+.env.*
+.vscode/
+.idea/
+
+# Data: only the documentation is versioned
+/data/*
+!/data/README.md
+
+# Checkpoints and heavy or regenerable results
+*.pt
+*.pth
+results/checkpoints/*
+results/uq/*/points.parquet
+results/uq/early_stage/*.parquet
+results/uq/lodo/*.parquet
+results/uq/dev_*/
+results/uq/smoke/
+# exception: the 13 MB pretrained weights the pipeline starts from
+!results/checkpoints/pfn_pretrained.pt
+
+# Temporary files
+*.tmp
+*.part
+*.log
+.DS_Store
+Thumbs.db

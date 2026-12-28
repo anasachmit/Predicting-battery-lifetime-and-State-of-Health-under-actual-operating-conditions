@@ -324,7 +324,7 @@ if __name__ == "__main__":
     print(f"  points          : {m['n_points']:,}")
     print(f"  taille          : {m['octets']/1e9:.2f} Go")
     print(f"  duree           : {m['duree_generation_s']:.0f} s")
-    print(f"  structures      : "
+    print("  structures      : "
           + ", ".join(f"{k} {v['part']:.4f}"
                       for k, v in m["distribution_structures"].items()))
     print(f"  p (quantiles)   : {m['distribution_p']}")

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Chargeur du pool fige vers les batches du BatteryPFN.
 
-La tache, telle que l'impose l'interface de soumission
------------------------------------------------------
+La tache
+--------
 Au moment du test, le modele recoit UNIQUEMENT un couple (T, C-rate) :
 
     def predict_soh(self, temperature_degC, c_rate) -> SOH pour n = 1, 2, 3, ...
@@ -24,7 +24,7 @@ Ce que voit le reseau
     cible    : SOH LATENT de la cellule retiree a ces cycles
 
 La cible est le SOH latent - loi L3 plus erreur de modele, sans bruit de mesure
-et non tronque - et non les points observes. Deux raisons : le challenge note la
+et non tronque - et non les points observes. Deux raisons : on evalue la
 trajectoire complete jusqu'a 70 %, bien au-dela de l'arret de l'essai ; et le
 bruit de mesure n'est pas predictible, l'exiger du reseau ne ferait qu'ajouter
 une variance irreductible a la perte.
@@ -48,7 +48,7 @@ import numpy as np
 import pandas as pd
 
 from ..config import DATA
-from .generate import l3_trajectory, erreur_modele
+from .generate import l3_trajectory
 
 POOL_DIR = DATA / "pfn_pool"
 
@@ -179,7 +179,7 @@ def cycles_requete(n_query, rng, n_max=12000, jitter=0.06):
     valeur proche de 70 % hors de sa plage d'entrainement. Le franchissement
     etait place 2.27 fois trop tard, dans 100 % des cas.
 
-    L'interface de soumission exige `predict_soh` sur 1..12 000 : l'entrainement
+    `predict_soh` est interroge sur 1..12 000 : l'entrainement
     doit couvrir la MEME plage de cycles que l'inference. C'est non negociable.
 
     La grille est LOGARITHMIQUE : la courbure qui porte l'information sur p et
@@ -195,9 +195,9 @@ def cycles_requete(n_query, rng, n_max=12000, jitter=0.06):
     return np.clip(np.sort(g), 1.0, float(n_max))
 
 
-# Ponderation de la perte. Le challenge ne note que SOH >= 70 % ; couvrir
+# Ponderation de la perte. L'evaluation ne porte que sur SOH >= 70 % ; couvrir
 # 1..12 000 est necessaire pour placer correctement le franchissement, mais
-# depenser autant de capacite sur la queue sous 70 % - plate et non notee -
+# depenser autant de capacite sur la queue sous 70 % - plate et non evaluee -
 # serait du gaspillage. Poids 1.0 au-dessus du seuil, POIDS_SOUS_SEUIL en
 # dessous. Sensibilite verifiee sur canari (voir rapport) : 0.1 / 0.2 / 0.3.
 POIDS_SOUS_SEUIL = 0.2

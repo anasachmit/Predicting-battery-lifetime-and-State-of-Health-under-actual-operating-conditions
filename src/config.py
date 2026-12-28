@@ -25,7 +25,7 @@ WHEELER_MAT = RAW / "wheeler" / "extractedData.mat"
 SNL_PKL_DIR = RAW / "snl" / "pkl"
 TARGET_DIR = DATA / "forfinetune"
 
-# Capacite nominale des cellules cible du challenge (Huawei TechArena 2026, topic 1).
+# Capacite nominale des cellules cible (LFP prismatique).
 TARGET_Q_NOM_AH = 102.0
 
 UNIFIED_SCHEMA = [
@@ -35,3 +35,18 @@ UNIFIED_SCHEMA = [
 
 for _d in (RESULTS, FIGURES, DATA):
     _d.mkdir(parents=True, exist_ok=True)
+
+
+def set_seed(seed: int = RANDOM_SEED):
+    """Seed Python, numpy and torch (if installed); return a numpy generator."""
+    import random
+
+    import numpy as np
+    random.seed(seed)
+    np.random.seed(seed)
+    try:
+        import torch
+        torch.manual_seed(seed)
+    except ImportError:
+        pass
+    return np.random.default_rng(seed)

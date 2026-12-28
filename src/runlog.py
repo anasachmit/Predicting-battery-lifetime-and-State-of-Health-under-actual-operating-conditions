@@ -2,7 +2,6 @@
 import json
 import platform
 import subprocess
-import time
 from datetime import datetime, timezone
 
 from .config import RUNS_LOG, RANDOM_SEED
