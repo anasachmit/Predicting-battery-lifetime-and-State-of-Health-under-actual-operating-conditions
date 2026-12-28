@@ -15,7 +15,7 @@ import pickle
 import numpy as np
 import pandas as pd
 
-from .config import RAW
+from ..config import RAW
 
 MATR_DIR = RAW / "matr" / "pkl"
 NOMINAL_AH = 1.1

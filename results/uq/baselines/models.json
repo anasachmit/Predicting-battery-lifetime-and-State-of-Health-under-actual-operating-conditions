@@ -1,0 +1,25 @@
+{
+ "xgboost": {
+  "max_depth": 7,
+  "min_child_weight": 5,
+  "rounds": 400,
+  "cv_pinball": 0.657
+ },
+ "xgboost_trend": {
+  "max_depth": 7,
+  "min_child_weight": 5,
+  "rounds": 400,
+  "cv_pinball": 1.0046
+ },
+ "random_forest": {
+  "min_samples_leaf": 2,
+  "max_features": 0.33,
+  "rounds": null,
+  "cv_pinball": 0.5909
+ },
+ "ridge": {
+  "alpha": 1.0
+ },
+ "power_law": {},
+ "linear_trend": {}
+}

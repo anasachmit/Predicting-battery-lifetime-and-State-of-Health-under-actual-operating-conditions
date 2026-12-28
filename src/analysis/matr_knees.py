@@ -19,7 +19,7 @@ import pickle
 import numpy as np
 import pandas as pd
 
-from .config import RAW
+from ..config import RAW
 from .knee_detect import bacon_watts, chord_deviation, curvature_ratio
 
 MATR_PKL = RAW / "matr" / "pkl"

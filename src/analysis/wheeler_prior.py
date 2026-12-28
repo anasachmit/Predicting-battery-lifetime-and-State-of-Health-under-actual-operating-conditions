@@ -23,8 +23,8 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import least_squares
 
-from .anchor_model import FADE_P, _nk_from_sohk
-from .config import RESULTS
+from ..models.anchor_model import FADE_P, _nk_from_sohk
+from ..config import RESULTS
 
 
 def _knee(n, nk, tau, g):

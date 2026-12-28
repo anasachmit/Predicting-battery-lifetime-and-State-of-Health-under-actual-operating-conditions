@@ -17,8 +17,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 
-from .config import FIGURES  # noqa: E402
-from .metrics import cycle_at, knee_onset, ZONE_BOUNDS  # noqa: E402
+from ..config import FIGURES  # noqa: E402
+from .metrics import cycle_at, ZONE_BOUNDS  # noqa: E402
 
 DPI = 150
 SEUIL_EOL = 70.0
@@ -150,7 +150,7 @@ def fig_loco_grid(trajs, res, loco_qual, path=None):
 
     handles = [Line2D([], [], color=COUL["verite"], lw=1.2, label="verite terrain"),
                Line2D([], [], color=COUL["ancrage"], lw=1.8, label="ancrage (LOCO)"),
-               Line2D([], [], color=COUL["baseline"], lw=1.8, label="baseline officiel refite"),
+               Line2D([], [], color=COUL["baseline"], lw=1.8, label="baseline refitee"),
                Line2D([], [], color="crimson", lw=1.2, ls="--", label="seuil 70 %"),
                Line2D([], [], color="0.4", lw=1.0, ls=":", label="n@70 (vrai / predit)")]
     fig.legend(handles=handles, ncol=5, loc="lower center", fontsize=9,
@@ -401,10 +401,6 @@ def fig_soh_knee_distribution(cred, soh_k_cible=80.4, path=None):
     se produit-il au meme NIVEAU DE SOH que le notre ?"""
     path = path or _fig_path("knee_soh_distribution.png")
     ordre = ["matr", "snl", "target", "wheeler"]
-    lib = {"matr": "MATR / Severson\n169 cellules, 30 degC, charge rapide 3.6-6C",
-           "snl": "SNL\n18 cellules LFP, 15-35 degC, 0.5-3C",
-           "target": "Cibles du challenge\n6 cellules, 25-55 degC, 0.5-1C",
-           "wheeler": "Wheeler\n20 cellules, 50 degC"}
     coul = {"matr": "#8c8c8c", "snl": "#b8860b", "target": "#1f77b4",
             "wheeler": "#a0393c"}
 
@@ -481,7 +477,7 @@ def fig_performance(trajs, res, path=None, titre="modele v3"):
     ax = axes[0]
     ax.bar(x - w / 2, d["rmse_v3"], w, label=titre, color=COUL["ancrage"],
            ec="0.25", lw=0.6)
-    ax.bar(x + w / 2, d["rmse_base"], w, label="baseline officiel refite",
+    ax.bar(x + w / 2, d["rmse_base"], w, label="baseline refitee",
            color=COUL["baseline"], ec="0.25", lw=0.6)
     ax.set_xticks(x)
     ax.set_xticklabels(d["court"], rotation=28, ha="right", fontsize=8.5)
@@ -502,7 +498,7 @@ def fig_performance(trajs, res, path=None, titre="modele v3"):
     xo = np.arange(len(o))
     ax.bar(xo - w / 2, o["ape_v3"], w, label=titre, color=COUL["ancrage"],
            ec="0.25", lw=0.6)
-    ax.bar(xo + w / 2, o["ape_base"], w, label="baseline officiel refite",
+    ax.bar(xo + w / 2, o["ape_base"], w, label="baseline refitee",
            color=COUL["baseline"], ec="0.25", lw=0.6)
     ax.set_xticks(xo)
     ax.set_xticklabels([_short(c) for c in o["cellule"]], rotation=28,

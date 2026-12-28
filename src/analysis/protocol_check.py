@@ -27,8 +27,6 @@ def duration_vs_soh(dur, unified):
         coef, *_ = np.linalg.lstsq(A, d, rcond=None)
         pred = A @ coef
         r2 = 1 - ((d - pred) ** 2).sum() / ((d - d.mean()) ** 2).sum()
-        # comparaison : duree constante (hypothese t(n) lineaire en n)
-        r2_const = 0.0
         rows.append(dict(cell_id=cid, T_amb=m["T_amb"].iloc[0],
                          C_rate=m["C_rate"].iloc[0], n=len(m),
                          pente_SOH_h=coef[0], ordonnee_h=coef[1],

@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Etape B - test de couverture du prior. BLOQUANT.
 
-Question posee : les six trajectoires reelles du challenge sont-elles des
+Question posee : les six trajectoires reelles cibles sont-elles des
 tirages PLAUSIBLES de notre prior ? Un PFN entraine sur un prior qui ne les
 engendre jamais n'a aucune raison de savoir les traiter - il aura appris a
 inferer dans un monde ou elles n'existent pas.
@@ -51,7 +51,7 @@ RANK_CSV = RESULTS / "pfn" / "coverage_ranks.csv"
 CROSS_CSV = RESULTS / "pfn" / "coverage_franchissements.csv"
 COND_CSV = RESULTS / "pfn" / "coverage_conditionnelle.csv"
 
-SOH_LO, SOH_HI = 0.5, 119.9      # bornes du modele soumis (framework/io.py)
+SOH_LO, SOH_HI = 0.5, 119.9      # bornes du modele de reference
 
 # Grille de cycles sur laquelle l'enveloppe est calculee. Geometrique : la
 # trajectoire bouge vite au debut et lentement ensuite.
@@ -82,8 +82,8 @@ def envelope_bank(n_labs=1000, seed=20260101, cfg=DEFAULT, progress=True):
             # BORNE PHYSIQUE, indispensable : au-dela du knee le terme
             # g*tau*(exp((n-n_k)/tau) - 1) diverge, et sans borne les quantiles
             # bas de l'enveloppe valent -10^7 - ce qui rendrait le test
-            # trivialement vert. C'est exactement la borne que le modele soumis
-            # applique dans `predict_soh` (framework/io.py l'exige).
+            # trivialement vert. C'est exactement la borne que le modele de
+            # reference applique dans `predict_soh`.
             # La trajectoire de reference inclut l'ERREUR DE MODELE : une
             # cellule reelle ne suit pas L3, et c'est justement ce qu'on teste.
             y = l3_trajectory(GRILLE, th["s0"], th["b"], th["soh_k"],
@@ -172,7 +172,7 @@ def crossing_table(bank, cells, tol_T=TOL_T, tol_C=TOL_C,
     """Rang quantile du CYCLE DE FRANCHISSEMENT de chaque seuil de SOH.
 
     Test bien plus exigeant que le precedent, et bien plus pertinent : c'est
-    la grandeur que note le challenge (n@70), et sa dispersion synthetique est
+    la duree de vie evaluee (n@70), et sa dispersion synthetique est
     bornee, alors que celle du SOH a cycle fixe s'ouvre a toute l'echelle des
     que le knee est passe. Un prior peut couvrir toutes les trajectoires en SOH
     et se tromper d'un facteur trois sur le cycle de fin de vie ; c'est ici que
@@ -390,7 +390,7 @@ def plot_coverage(bank, cible, wheeler, snl, tbl_cible, cr_cible, cd_cible,
     ax.set_xlabel("seuil de SOH franchi (%)")
     ax.set_ylabel("rang quantile du cycle de franchissement (%)")
     ax.set_title("B.2 - rang du CYCLE de franchissement\n(test exigeant : c'est "
-                 "n@70 que note le challenge)", fontsize=9)
+                 "n@70 que l'on evalue)", fontsize=9)
     ax.legend(fontsize=6.5, loc="lower left")
     ax.grid(alpha=0.25)
 

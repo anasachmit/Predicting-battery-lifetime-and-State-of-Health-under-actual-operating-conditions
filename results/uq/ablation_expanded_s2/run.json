@@ -1,0 +1,15 @@
+{
+ "origin": 95.0,
+ "B": 200,
+ "M_parametric": 300,
+ "M_copula": 300,
+ "max_cells_per_group": 12,
+ "seed": 20260101,
+ "checkpoint": "checkpoints/pfn_conditional.pt",
+ "prior": "priors/prior_expanded.json",
+ "limit": 12,
+ "split": "test",
+ "cells": 89,
+ "conformal_cells": 29,
+ "seconds": 315
+}

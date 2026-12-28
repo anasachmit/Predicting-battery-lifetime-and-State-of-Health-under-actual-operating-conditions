@@ -7,7 +7,7 @@ bornes du prior (etape A.2) et a le tester (etape B). Un PFN dont le prior est
 regle a l'oeil est decoratif ; un PFN dont le prior est regle sur des theta
 mesures est une hypothese testable.
 
-Loi L3 (identique a celle du modele soumis v3, cf. my_model/model_template.py) :
+Loi L3 (identique a celle du modele de reference v3) :
 
     base(n) = s0 - b * n^0.8
     n_k     = ((s0 - SOH_k) / b)^(1/0.8)
@@ -17,7 +17,7 @@ Loi L3 (identique a celle du modele soumis v3, cf. my_model/model_template.py) :
 Strategie d'ajustement, par source, dictee par ce que chaque source identifie :
 
 * cible (6 cellules) - ajustement CONJOINT : (SOH_k, g, tau_frac) communs, un b
-  par cellule. C'est le protocole du modele soumis, et sur 6 cellules dont 4
+  par cellule. C'est le protocole du modele de reference, et sur 6 cellules dont 4
   seulement franchissent 80 %, un knee par cellule serait du bruit.
 * SNL (18 cellules) - ajustement conjoint identique. Aucune ne descend sous
   69 %, donc le knee y est faible : ces cellules renseignent la plage de `b`,
@@ -27,7 +27,7 @@ Strategie d'ajustement, par source, dictee par ce que chaque source identifie :
   dispersion inter-cellules de (SOH_k, g, tau_frac).
 
 Convention SOH : `SOH_nom` (capacite / capacite nominale), en pourcent - la
-convention du scoring officiel. Elle porte le decalage de formation propre a
+convention des metriques. Elle porte le decalage de formation propre a
 chaque source (cible ~102.5 %, SNL ~93-97 %, Wheeler ~91 %) ; c'est voulu, et
 c'est traite explicitement au moment du test de couverture.
 """
@@ -54,7 +54,7 @@ def l3(n, s0, b, soh_k=None, g=0.0, tau_frac=1.0, p=FADE_P):
     """Trajectoire L3. `g = 0` desactive le knee (forme de base seule).
 
     `p` reste a 0.8 par defaut : ce module ajuste les cellules REELLES avec le
-    meme exposant que le modele soumis, pour que les theta produits soient
+    meme exposant que le modele de reference, pour que les theta produits soient
     comparables a ceux du banc. Le prior, lui, tire p dans [0.40, 1.00].
     """
     n = np.asarray(n, float)

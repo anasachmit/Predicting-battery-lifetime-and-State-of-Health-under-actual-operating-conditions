@@ -8,7 +8,7 @@ etant contraints >= 0 pour garantir la decroissance.
 import numpy as np
 from scipy.optimize import curve_fit
 
-FADE_P_DEFAULT = 0.8  # exposant du baseline officiel
+FADE_P_DEFAULT = 0.8  # exposant de la baseline en loi puissance
 
 
 def _relu_expm1(n, nk, tau, cap=50.0):
@@ -19,7 +19,7 @@ def _relu_expm1(n, nk, tau, cap=50.0):
 
 # ---------------------------------------------------------------- lois -----
 def L0_baseline(n, s0, b):
-    """Baseline officiel : s0 - b*n^0.8 (exposant fige)."""
+    """Baseline en loi puissance : s0 - b*n^0.8 (exposant fige)."""
     return s0 - b * np.power(np.asarray(n, float), FADE_P_DEFAULT)
 
 
@@ -130,7 +130,7 @@ def fit_law(law, n, y, p0=None, bounds=None, n_restarts=4, seed=0):
 # ==========================================================================
 #  L5 - loi a terme calendaire, et ajustement sur trajectoire tronquee.
 # ==========================================================================
-from .protocol import A_DUR_H_C, B_DUR_H  # noqa: E402
+from ..analysis.protocol import A_DUR_H_C, B_DUR_H  # noqa: E402
 
 
 def elapsed_hours(soh_pct_traj, c_rate, integral=True, a=A_DUR_H_C, b=B_DUR_H):
@@ -156,7 +156,6 @@ def L5_trajectory(n_max, s0, a, k_cal, c, nk, tau, c_rate,
     quatrieme et la cinquieme etant inferieur au millieme de point de SOH.
     """
     n = np.arange(1, int(n_max) + 1, dtype=float)
-    cyc = a * np.power(n, p) if False else None  # garde-fou lisibilite
     base_cycle = a * np.power(n, p)
     knee = c * _relu_expm1(n, nk, tau)
     soh = np.full(len(n), s0, float)

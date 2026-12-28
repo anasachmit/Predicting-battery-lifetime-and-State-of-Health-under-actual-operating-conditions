@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""T1 - modele d'ancrage : baseline officiel refite + terme de knee ancre en SOH.
+"""T1 - modele d'ancrage : baseline refitee + terme de knee ancre en SOH.
 
 Forme :
-    base(n)  = s0 - b * n^0.8                         (baseline officiel)
+    base(n)  = s0 - b * n^0.8                         (baseline en loi puissance)
     n_k      = cycle ou base(n) franchit SOH_k        (ancrage en SOH, pas en n)
     SOH(n)   = base(n) - c * (exp((n - n_k) / (n_k/beta)) - 1)_+
 
@@ -16,7 +16,7 @@ parametre identifiable, donc c'est celui qu'on estime.
 (un jeu commun), et seul `b` est propre a chaque cellule : mettre en commun un
 ajustement conjoint est bien plus stable que moyenner des estimations
 individuelles instables. `b` est ensuite envoye sur (T, C) par
-ln(b) = w0 + w1*1000/T_K + w2*ln(C), comme le baseline officiel.
+ln(b) = w0 + w1*1000/T_K + w2*ln(C), comme la baseline en loi puissance.
 
 `s0` est FIXE a la valeur mesuree (mediane des cycles <= 10), pas ajuste :
 l'etendue de s0 sur les 6 cellules est de 0.84 point de SOH, sans dependance a
@@ -47,7 +47,7 @@ def trajectory(s0, b, soh_k, c, beta, n=None):
     nk = _nk_from_sohk(s0, b, soh_k)
     tau = nk / max(beta, 1e-3)
     soh = base - _knee_loss(n, nk, tau, c)
-    # bornes exigees par framework/io.py : valeurs finies dans (0, 120]
+    # bornes physiques : valeurs finies dans (0, 120]
     return np.clip(soh, 0.5, 119.9)
 
 

@@ -8,7 +8,7 @@ Convention SOH : capacite du cycle / capacite de reference de LA CELLULE
 (mediane des premiers points de controle valides), et non la capacite
 nominale du catalogue -> evite le biais de formation entre cellules.
 La colonne `SOH_nom` conserve la definition nominale pour comparaison,
-car c'est celle qu'utilise le scoring officiel du challenge.
+car c'est celle qu'utilisent les metriques sur les cellules cible.
 """
 import glob
 import os
@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 import scipy.io as sio
 
-from .config import SNL_PKL_DIR, TARGET_DIR, TARGET_Q_NOM_AH, WHEELER_MAT
+from ..config import SNL_PKL_DIR, TARGET_DIR, TARGET_Q_NOM_AH, WHEELER_MAT
 
 # Capacite de reference : mediane des points de controle des REF_CYCLE_MAX
 # premiers cycles. Chez Wheeler les RPT sont espacees de 100 cycles, il n'y a
@@ -117,9 +117,8 @@ def load_snl_lfp(pkl_dir=None):
 
 
 # --------------------------------------------------------------------------
-# Cellules cible du challenge (locales) - LFP prismatique 102 Ah.
-# Le label SOH officiel = Qdis(cycle) / 102 Ah ; on le recalcule exactement
-# comme framework/data.py du template, puis on ajoute la version normalisee
+# Cellules cible (locales, privees) - LFP prismatique 102 Ah.
+# Le label SOH nominal = Qdis(cycle) / 102 Ah ; on ajoute la version normalisee
 # par la capacite de reference de la cellule.
 # --------------------------------------------------------------------------
 _TGT_RE = re.compile(r"102Ah_(\d+)degC_(0p5C|1C)_cell(\d+)$")
@@ -140,7 +139,7 @@ def load_target(data_dir=None):
         dis = ts[ts["step_type"] == "cc_discharge"]
         q = dis.groupby("cycle_number")["step_capacity_Ah"].max().sort_index()
         qv = q.astype(float)
-        # Nettoyage identique au framework officiel : cycles aberrants et
+        # Nettoyage : cycles aberrants et
         # cycles partiels (interrompus) ne portent pas de label.
         implaus = (qv > 1.15 * TARGET_Q_NOM_AH) | (qv < 0)
         med = (qv.shift(1).rolling(15, min_periods=3).median()

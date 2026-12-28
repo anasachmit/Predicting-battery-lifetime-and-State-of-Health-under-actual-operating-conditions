@@ -1,47 +1,36 @@
 # -*- coding: utf-8 -*-
-"""T1 - evaluation leave-one-cell-out du modele d'ancrage contre le baseline
-officiel REFITE dans les memes conditions (jamais contre son score publie).
+"""T1 - evaluation leave-one-cell-out du modele d'ancrage contre une
+baseline en loi puissance REFITEE dans les memes conditions.
 
-Rappel du contexte : la metrique officielle n'est pas publiee. On rapporte donc
-nos deux proxies (`uniforme_cycle` et `uniforme_soh`) et, conformement a la
-regle de selection, leur MAXIMUM - jamais leur moyenne - ainsi que l'ecart
+On rapporte deux grilles (`uniforme_cycle` et `uniforme_soh`) et, conformement
+a la regle de selection, leur MAXIMUM - jamais leur moyenne - ainsi que l'ecart
 entre les deux comme indicateur de fragilite.
 """
-import sys
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 
-from .config import ROOT
-from .anchor_model import (fit_joint, fit_condition_map, trajectory, b_at,
+from ..config import TARGET_DIR, TARGET_Q_NOM_AH
+from ..data.loaders import load_target
+from ..models.anchor_model import (fit_joint, fit_condition_map, trajectory, b_at,
                            N_MAX_PREDICT)
-from .metrics import evaluate_cell, evaluate_cell_full, relative_to_baseline
-from .design import loco_qualification
-
-TEMPLATE = (ROOT / "Predicting-battery-lifetime-and-State-of-Health-under-"
-                   "actual-operating-conditions" / "techarena-2026-topic1-template")
+from ..evaluation.metrics import evaluate_cell, relative_to_baseline
 
 
-def load_target_cells(data_dir=None):
-    if str(TEMPLATE) not in sys.path:
-        sys.path.insert(0, str(TEMPLATE))
-    from framework.data import load_cells
-    data_dir = data_dir or (ROOT / "data" / "forfinetune")
+def load_target_cells(data_dir=None) -> list[dict]:
+    """The private 102 Ah cells, with SOH relative to the nominal capacity."""
     out = []
-    for c in load_cells(str(data_dir), verbose=False):
-        d = c.soh.dropna()
-        n = d["cycle_number"].to_numpy(float)
-        y = d["soh_percent"].to_numpy(float)
-        out.append(dict(cell_id=c.cell_id, T=float(c.temperature_degC),
-                        C=float(c.c_rate), n=n, y=y,
+    for cid, d in load_target(data_dir or TARGET_DIR).groupby("cell_id", sort=True):
+        n = d["cycle_n"].to_numpy(float)
+        y = (d["capacity_Ah"] / TARGET_Q_NOM_AH * 100).round(3).to_numpy(float)
+        out.append(dict(cell_id=cid, T=float(d["T_amb"].iloc[0]),
+                        C=float(d["C_rate_dchg"].iloc[0]), n=n, y=y,
                         s0=float(np.median(y[n <= 10]))))
     return out
 
 
-# ------------------------------------------------- baseline officiel refit --
+# ------------------------------------------------- baseline refit ----------
 def fit_baseline(cells):
-    """Reimplementation fidele de my_model/model_example.py."""
+    """Loi puissance n^0.8 + carte (T, C) log-lineaire."""
     rows = []
     for cl in cells:
         n, y = cl["n"], cl["y"]

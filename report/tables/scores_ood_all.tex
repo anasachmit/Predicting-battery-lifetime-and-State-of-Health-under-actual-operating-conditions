@@ -1,0 +1,13 @@
+\begin{tabular}{lrrrrrr}
+\toprule
+Method & 50\,\% & 80\,\% & 90\,\% & Width & CRPS & NLL \\
+\midrule
+MP, copula on PFN & $37 \pm 6$ & $62 \pm 7$ & $68 \pm 6$ & 16.7 & $5.14 \pm 0.64$ & $8.1 \pm 4.5$ \\
+MP, parametric & $39 \pm 6$ & $63 \pm 6$ & $73 \pm 6$ & 32.2 & $5.84 \pm 0.95$ & $3.4 \pm 0.5$ \\
+MP, PFN roll-out & $10 \pm 3$ & $18 \pm 4$ & $26 \pm 5$ & 13.9 & $19.67 \pm 1.89$ & $1609 \pm 392$ \\
+MP, PFN roll-out + refit & $7 \pm 3$ & $15 \pm 4$ & $24 \pm 5$ & 63.5 & $42.93 \pm 6.21$ & $1753 \pm 1051$ \\
+PFN direct quantiles & $39 \pm 7$ & $62 \pm 7$ & $68 \pm 6$ & 16.7 & $5.10 \pm 0.64$ & $8.7 \pm 4.8$ \\
+Split conformal & $38 \pm 6$ & $64 \pm 7$ & $92 \pm 4$ & 22.4 & $6.01 \pm 0.94$ & $3.6 \pm 0.2$ \\
+Residual bootstrap & $16 \pm 4$ & $28 \pm 4$ & $33 \pm 5$ & 4.8 & $4.74 \pm 0.66$ & $64 \pm 26$ \\
+\bottomrule
+\end{tabular}

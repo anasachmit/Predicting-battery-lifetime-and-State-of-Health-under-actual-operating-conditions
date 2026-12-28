@@ -22,7 +22,7 @@ import re
 import numpy as np
 import pandas as pd
 
-from .config import RAW
+from ..config import RAW
 
 SNL_DIR = RAW / "snl" / "pkl"
 _RE = re.compile(r"SNL_18650_LFP_(\d+)C_(\d+)-(\d+)_([\d.]+)-([\d.]+)C_(\w)")

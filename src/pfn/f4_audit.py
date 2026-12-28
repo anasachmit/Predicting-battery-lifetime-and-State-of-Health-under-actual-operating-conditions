@@ -25,15 +25,13 @@ Criteres, identiques a ceux de v3 (`src/plausibility.py`) sauf mention :
 from __future__ import annotations
 
 import numpy as np
-import pandas as pd
 import torch
 
 from ..config import RESULTS
-from ..plausibility import sweep, audit, T_GRID, C_GRID
+from ..evaluation.plausibility import sweep, audit
 from .data import normalise, denormalise_soh
 from .evaluate import GRILLE_EVAL
 from .real_theta import load_real_cells
-from .l4_retest import fit_joint, carte_conditions, predicteur
 
 OUT = RESULTS / "pfn"
 N_MAX = 12000

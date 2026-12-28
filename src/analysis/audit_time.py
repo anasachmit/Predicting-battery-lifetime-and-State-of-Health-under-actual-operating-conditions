@@ -32,7 +32,7 @@ import re
 import numpy as np
 import pandas as pd
 
-from .config import FIGURES, TARGET_DIR
+from ..config import FIGURES, TARGET_DIR
 
 _TGT_RE = re.compile(r"102Ah_(\d+)degC_(0p5C|1C)_cell(\d+)$")
 _COLS = ["cycle_number", "step_type", "time_in_cycle_s", "current_A",

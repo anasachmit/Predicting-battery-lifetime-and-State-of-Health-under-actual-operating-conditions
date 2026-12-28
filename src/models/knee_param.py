@@ -46,7 +46,6 @@ def fit_joint_g(cells, seed=0, n_restarts=6, tau_frac_bounds=(0.02, 5.0)):
     quelle que soit la duree de vie de la cellule.
     """
     m = len(cells)
-    nref = float(np.median([c["n"].max() for c in cells]))
     b0 = [max(c["s0"] - c["y"].min(), 1.0) / c["n"].max() ** FADE_P
           for c in cells]
     p0 = np.array([82.0, 0.005, 0.25] + b0, float)

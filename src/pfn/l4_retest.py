@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""Retest L3 (p fige a 0.8) contre L4 (p libre) DANS LE REGIME DE SOUMISSION.
+"""Retest L3 (p fige a 0.8) contre L4 (p libre) DANS LE REGIME DE REFERENCE.
 
 Pourquoi ce retest
 ------------------
 L4 avait ete ecarte a l'etape 1 sur 16.6 % contre 9.4 % d'erreur mediane, mais
-ce verdict a ete rendu dans un regime qui n'est PAS celui de la soumission :
+ce verdict a ete rendu dans un regime qui n'est PAS celui de la reference :
 
-  * en REFIT TRONQUE (donnees coupees a 85 % de SOH), alors que la soumission
+  * en REFIT TRONQUE (donnees coupees a 85 % de SOH), alors que la reference
     ajuste sur les six trajectoires COMPLETES ;
   * avec des bornes d'optimiseur qui saturaient - l'exposant tapait 0.35 et
     SOH_k tapait 98, ce qui rendait les estimations ininterpretables.
@@ -18,10 +18,10 @@ figer p n'est pas neutre, c'est une mauvaise specification. Ensuite, qu'une
 fois les bornes elargies, les six cellules cible donnent des estimations
 propres, aucune en butee : p de 0.454 a 0.588, SOH_k de 84 a 92.
 
-D'ou ce retest, dans le regime exact de la soumission.
+D'ou ce retest, dans le regime exact de la reference.
 
-Protocole - copie fidele de `my_model/model_template.py`
---------------------------------------------------------
+Protocole - celui du modele de reference v3
+-------------------------------------------
 * leave-one-cell-out sur les 6 cellules cible, trajectoires COMPLETES ;
 * `s0` mesure par cellule sur les cycles <= 10 ;
 * (SOH_k, g, tau_frac) communs aux 5 cellules d'entrainement, un `b` par
@@ -34,7 +34,7 @@ Protocole - copie fidele de `my_model/model_template.py`
 
 Critere de decision, pose AVANT de voir les resultats
 ------------------------------------------------------
-L4 remplace L3 en soumission si et seulement si :
+L4 remplace L3 comme reference si et seulement si :
   1. il ne degrade l'APE sur n@70 sur AUCUN des quatre folds ou n@70 est
      observe (pas de compensation entre folds, pas de mediane) ;
   2. il passe l'audit de plausibilite INTEGRALEMENT.
@@ -47,8 +47,8 @@ import pandas as pd
 from scipy.optimize import least_squares
 
 from ..config import RESULTS
-from ..metrics import evaluate_cell_scoped
-from ..plausibility import sweep, audit
+from ..evaluation.metrics import evaluate_cell_scoped
+from ..evaluation.plausibility import sweep, audit
 from .real_theta import load_real_cells
 
 OUT_DIR = RESULTS / "pfn"

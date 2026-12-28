@@ -1,16 +1,16 @@
 # -*- coding: utf-8 -*-
-"""T1 - ajustement du modele d'ancrage : baseline officiel + terme de knee.
+"""T1 - ajustement du modele d'ancrage : baseline en loi puissance + terme de knee.
 
 Loi : SOH(n) = s0 - b*n^0.8 - c*(exp((n-nk)/tau) - 1)_+
 Carte conditions -> parametres : ln(b) et ln(nk) lineaires en (1000/T_K, ln C),
-comme le baseline officiel ; c et tau mis en commun (pooling) faute de contraste
+comme la baseline en loi puissance ; c et tau mis en commun (pooling) faute de contraste
 suffisant sur 6 cellules.
 """
 import numpy as np
 import pandas as pd
 from scipy.optimize import curve_fit
 
-from .laws import FADE_P_DEFAULT, _relu_expm1
+from ..models.laws import FADE_P_DEFAULT, _relu_expm1
 
 
 def law_knee(n, s0, b, c, nk, tau):

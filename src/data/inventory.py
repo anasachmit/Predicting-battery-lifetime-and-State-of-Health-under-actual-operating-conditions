@@ -2,9 +2,9 @@
 import numpy as np
 import pandas as pd
 
-from .config import DATA, FIGURES, UNIFIED_SCHEMA
+from ..config import DATA, FIGURES, UNIFIED_SCHEMA
 from .loaders import load_all
-from .runlog import log_run
+from ..runlog import log_run
 
 UNIFIED_PATH = DATA / "unified.parquet"
 
@@ -75,7 +75,7 @@ def plot_inventory(df, summ, path=None):
     srcs = ["wheeler", "snl", "target"]
     titles = {"wheeler": "Wheeler 2025 (20 cell., 18650 LFP, 50 degC)",
               "snl": "SNL LFP (18 cell., 15/25/35 degC)",
-              "target": "Cible challenge (6 cell., 102 Ah prismatique)"}
+              "target": "Cible privee (6 cell., 102 Ah prismatique)"}
     fig, axes = plt.subplots(1, 3, figsize=(15, 4.2), sharey=True)
     for ax, src in zip(axes, srcs):
         sub = df[df["source"] == src]

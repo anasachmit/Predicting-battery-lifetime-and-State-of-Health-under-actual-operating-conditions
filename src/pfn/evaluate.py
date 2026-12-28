@@ -12,7 +12,7 @@ F.3 - GAIN EN MONDE CHARNIERE. Le critere de la branche :
     le PFN doit recuperer au moins UN TIERS de l'ecart d'APE sur n@70 entre
     monde Arrhenius et monde charniere, mesure contre la borne moindres carres.
 
-Borne C.2a (L3 + Arrhenius, exposant fige a 0.8 - exactement le modele soumis),
+Borne C.2a (L3 + Arrhenius, exposant fige a 0.8 - exactement le modele de reference),
 mesuree sur 180 laboratoires :
 
     Arrhenius 13.53 %   charniere 15.81 %   ecart 2.28 pts

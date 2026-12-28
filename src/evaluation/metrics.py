@@ -1,16 +1,13 @@
 """Metriques d'evaluation.
 
-ATTENTION - la metrique officielle du challenge n'est PAS publiee. Ce que le
-code fourni permet d'etablir avec certitude :
+Conventions :
   * l'atome de l'erreur est errSOH = SOH_model - SOH_true, en POINTS de SOH,
-    dans la convention nominale (Qdis / 102 Ah), cf. framework/io.py ;
-  * les lignes evaluees sont des triplets (Cycle, T, C-rate) ;
-  * le score est composite et rapporte au baseline `model_example.py` REFITE
-    dans les memes conditions (baseline = 1.0, plus bas = meilleur).
-Tout le reste (ponderation, grille de cycles, agregation) est inconnu. Les
-fonctions ci-dessous en donnent un PROXY explicite, jamais presente comme la
-metrique officielle. On rapporte systematiquement deux grilles de cycles,
-parce que le choix de grille change le classement :
+    dans la convention nominale (Qdis / 102 Ah) ;
+  * les points evalues sont des triplets (Cycle, T, C-rate) ;
+  * le score est rapporte a une baseline en loi puissance REFITEE dans les
+    memes conditions (baseline = 1.0, plus bas = meilleur).
+On rapporte systematiquement deux grilles de cycles, parce que le choix de
+grille change le classement :
   * `uniforme_cycle` : un point par cycle -> pondere la longue zone plate ;
   * `uniforme_soh`   : points equirepartis en SOH -> pondere la fin de vie.
 """
@@ -25,7 +22,7 @@ def _interp_traj(traj, cycles):
 
 
 def err_soh(traj_pred, cycles_true, soh_true_pct):
-    """errSOH en points de SOH, definition de framework/io.py."""
+    """errSOH en points de SOH."""
     return _interp_traj(traj_pred, cycles_true) - np.asarray(soh_true_pct, float)
 
 
@@ -90,7 +87,7 @@ def evaluate_cell(traj_pred, cycles_true, soh_true_pct, thr=70.0):
 def relative_to_baseline(m_model, m_base, keys=("rmse_uniforme_cycle",
                                                 "rmse_uniforme_soh",
                                                 "rmse_sous_80", "eol_ape")):
-    """Score relatif au baseline officiel refite : baseline = 1.0."""
+    """Score relatif au baseline refitee : baseline = 1.0."""
     out = {}
     for k in keys:
         a, b = m_model.get(k), m_base.get(k)
@@ -275,9 +272,9 @@ def evaluate_cell_full(traj_pred, cycles_true, soh_true_pct, thr=70.0):
 
 
 # ==========================================================================
-#  Restriction au perimetre de notation : SOH >= 70 %.
+#  Restriction au perimetre d'evaluation : SOH >= 70 %.
 #
-#  Le challenge s'arrete a 70 % de SOH, mais certaines cellules cible
+#  L'evaluation s'arrete a 70 % de SOH, mais certaines cellules cible
 #  descendent bien plus bas (45 degC/0.5C va jusqu'a 42.8 %). Une part
 #  importante du RMSE post-knee porte donc sur des points HORS perimetre.
 #  Toutes les metriques sont recalculables avec ce plancher ; les deux

@@ -113,7 +113,7 @@ def main():
                                reutilisation=400)
     gen_va = GenerateurBatches("valid", batch=a.batch, n_ctx=a.n_ctx,
                                n_query=N_QUERY, seed=7, reutilisation=10_000)
-    it_tr, it_va = iter(gen_tr), iter(gen_va)
+    it_tr = iter(gen_tr)
 
     print(f"parametres : {compte_parametres(modele):,} | pas vises : {total_pas:,} "
           f"| batch {a.batch} | n_ctx {a.n_ctx} | {a.threads} threads")

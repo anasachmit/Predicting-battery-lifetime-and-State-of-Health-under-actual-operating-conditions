@@ -17,11 +17,9 @@ bornes de l'optimiseur).
 """
 import numpy as np
 import pandas as pd
-from scipy.optimize import least_squares
 
-from . import laws as L
-from .metrics import cycle_at, evaluate_cell_scoped, SOH_FLOOR
-from .runlog import log_run
+from ..models import laws as L
+from ..evaluation.metrics import cycle_at, evaluate_cell_scoped, SOH_FLOOR
 
 TRONCATURES = (95, 90, 85, 80)
 SOH_K_REF = 80.4          # niveau de declenchement estime conjointement

@@ -1,6 +1,6 @@
 """Qualification du design experimental des 6 cellules cible.
 
-Le challenge est note sur 25-55 degC x 0.5-1.0 C. On veut savoir, AVANT de
+L'evaluation couvre 25-55 degC x 0.5-1.0 C. On veut savoir, AVANT de
 construire une validation leave-one-cell-out, si chaque fold LOCO ressemble
 au test reel (interpolation) ou s'il est plus dur que le test (extrapolation,
 notamment retrait d'un coin du domaine).
@@ -13,9 +13,9 @@ import numpy as np
 import pandas as pd
 from scipy.spatial import ConvexHull, Delaunay
 
-from .config import FIGURES
+from ..config import FIGURES
 
-# Domaine de notation officiel.
+# Domaine d'evaluation.
 T_DOMAIN = (25.0, 55.0)
 C_DOMAIN = (0.5, 1.0)
 

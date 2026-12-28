@@ -9,7 +9,7 @@ est ELIMINATOIRE.
 import numpy as np
 import pandas as pd
 
-from .config import FIGURES
+from ..config import FIGURES
 
 T_GRID = np.arange(25.0, 55.001, 2.5)
 C_GRID = np.arange(0.5, 1.0001, 0.05)

@@ -1,0 +1,12 @@
+\begin{tabular}{lrrrrrrrr}
+\toprule
+ & \multicolumn{4}{c}{Known datasets (36 cells)} & \multicolumn{4}{c}{Unseen datasets (30 cells)} \\ \cmidrule(lr){2-5}\cmidrule(lr){6-9} Method & 80\,\% & 90\,\% & Err. & CRPS & 80\,\% & 90\,\% & Err. & CRPS \\
+\midrule
+MP, copula on PFN & 72 & 81 & 13 & 0.48 & 53 & 57 & 40 & 1.62 \\
+MP, parametric & 69 & 81 & 12 & 0.34 & 63 & 73 & 28 & 1.44 \\
+MP, PFN roll-out & 28 & 42 & 19 & 0.65 & 7 & 10 & 58 & 2.54 \\
+MP, PFN roll-out + refit & 39 & 50 & 17 & 0.61 & 7 & 10 & 57 & 2.51 \\
+PFN direct quantiles & 75 & 81 & 15 & 0.48 & 53 & 60 & 43 & 1.60 \\
+Residual bootstrap & 22 & 31 & 12 & 0.40 & 13 & 20 & 30 & 1.57 \\
+\bottomrule
+\end{tabular}
