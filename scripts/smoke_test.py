@@ -36,7 +36,7 @@ def run(steps: int = 5, B: int = 30, seed: int = 0) -> pd.DataFrame:
     split = assign_splits(cells, {"oxford"})
     cal = [c for c in cells if split[c.cell_id] == "calibration"]
     prior, *_ = calibrate(cal, split, em_iters=4)
-    net = ConditionalPFN(d_model=32, n_couches=1, n_tetes=2)
+    net = ConditionalPFN(d_model=32, n_layers=1, n_heads=2)
     finetune(net, prior, steps, seed, batch=8)
     f = Forecaster(prior, net)
 

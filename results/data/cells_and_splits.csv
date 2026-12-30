@@ -1,10 +1,4 @@
 cell_id,dataset_source,chemistry,temperature,C_rate,n_points,last_cycle,SOH_last,split
-102Ah_25degC_0p5C_cell3,target,LFP,25.0,0.5,988,1375.0,91.0,ood
-102Ah_25degC_1C_cell3,target,LFP,25.0,1.0,4155,5307.0,64.4,ood
-102Ah_35degC_1C_cell1,target,LFP,35.0,1.0,5353,5356.0,70.8,ood
-102Ah_45degC_0p5C_cell3,target,LFP,45.0,0.5,3982,4041.0,60.0,ood
-102Ah_45degC_1C_cell1,target,LFP,45.0,1.0,2323,2396.0,82.9,ood
-102Ah_55degC_1C_cell3,target,LFP,55.0,1.0,2176,2415.0,64.4,ood
 CALCE_CS2_33,calce,LCO,25.0,0.5,564,569.0,60.2,ood
 CALCE_CS2_34,calce,LCO,25.0,0.5,586,586.0,60.2,ood
 CALCE_CS2_35,calce,LCO,25.0,1.0,652,652.0,60.5,ood

@@ -89,7 +89,7 @@ class Forecaster:
         return phi[0], S[0], sigma
 
     def rollout_rule(self, t: Task, sigma: float, refit: bool = True) -> PFNRolloutRule:
-        from ..pfn.data import normalise
+        from ..pfn.features import normalise
         C = t.prefix.C if np.isfinite(t.prefix.C) else 1.0     # unknown rate: 1C
         ref = [np.zeros((0, 4), np.float32)]
         for c in t.refs:

@@ -44,7 +44,6 @@ def tasks_like_benchmark(cells, split, cal, cfg, wanted, limit) -> list:
 
 def paired(d: pd.DataFrame, rng: np.random.Generator, reps: int = 5000) -> pd.DataFrame:
     """Per-cell score differences (ours - baseline) with cell-bootstrap intervals."""
-    d = d[~d.group.str.startswith("target/")]
     old = d.rel_age >= OOD_AGE
     views = {"known datasets": d.split != "ood", "known datasets, unseen ages": (d.split != "ood") & old,
              "unseen datasets": d.split == "ood", "unseen datasets, unseen ages": (d.split == "ood") & old}
