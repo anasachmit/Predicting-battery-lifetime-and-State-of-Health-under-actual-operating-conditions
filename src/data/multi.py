@@ -12,7 +12,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from ..config import DATA, RAW
+from ..config import DATA, RAW, WHEELER_MAT
 from .registry import DATASETS
 from .safe_pickle import safe_load
 from .schema import SCHEMA, to_schema, validate
@@ -118,18 +118,26 @@ def _load_oxford(_: int) -> pd.DataFrame:
     return pd.concat(out, ignore_index=True)
 
 
-def _load_legacy(key: str) -> pd.DataFrame:
-    """Wheeler and the private target cells, through the original loaders."""
-    from . import loaders
-    d = loaders.load_wheeler() if key == "wheeler" else loaders.load_target()
-    return pd.concat([to_schema(cid, g.cycle_n, g.capacity_Ah, g.T_amb.iloc[0],
-                                g.C_rate_dchg.iloc[0], "LFP", key)
-                      for cid, g in d.groupby("cell_id")], ignore_index=True)
+def _load_wheeler(_: int) -> pd.DataFrame:
+    """Characterisation points of the Wheeler cells (``extractedData.mat``)."""
+    import scipy.io as sio
+    out = []
+    for c in sio.loadmat(str(WHEELER_MAT), squeeze_me=True, struct_as_record=False)["cell"]:
+        # the ageing temperature is only encoded in the original folder names
+        folders = {str(f.folder).split("\\")[-1] for f in np.atleast_1d(c.agingfileslist).ravel()}
+        temps = sorted({int(m.group(1)) for f in folders if (m := re.search(r"(\d+)degC", f))})
+        points = [(np.ravel(np.asarray(k.cycle, float)), np.ravel(np.asarray(k.chargecapacity, float)))
+                  for k in np.atleast_1d(c.charac).ravel()]
+        n, q = (np.array([p[i][0] if p[i].size else np.nan for p in points]) for i in (0, 1))
+        if (np.isfinite(n) & (q > 0)).sum() >= 3:
+            out.append(to_schema(f"WHEELER_{c.name}", n, q, float(temps[0]) if len(temps) == 1 else np.nan,
+                                 np.nan, "LFP", "wheeler"))
+    return pd.concat(out, ignore_index=True)
 
 
 def available() -> list[str]:
     """Datasets whose raw or processed files are present on this machine."""
-    raw = {"target": DATA / "forfinetune", "wheeler": RAW / "wheeler" / "extractedData.mat",
+    raw = {"wheeler": WHEELER_MAT,
            "oxford": RAW / "oxford" / "Oxford_Battery_Degradation_Dataset_1.mat"}
     return [k for k in DATASETS if (PROCESSED / f"{k}.parquet").exists()
             or (raw[k].exists() if k in raw else any((RAW / k).rglob("*.pkl")))]
@@ -143,7 +151,7 @@ def load(keys: list[str] | None = None, workers: int = 4, refresh: bool = False)
         f = PROCESSED / f"{key}.parquet"
         if refresh or not f.exists():
             d = (_load_oxford(workers) if key == "oxford"
-                 else _load_legacy(key) if key in ("wheeler", "target")
+                 else _load_wheeler(workers) if key == "wheeler"
                  else _load_batterylife(key, workers))
             validate(d)
             d.to_parquet(f, index=False)

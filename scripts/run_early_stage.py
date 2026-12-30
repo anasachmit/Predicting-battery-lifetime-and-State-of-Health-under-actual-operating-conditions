@@ -34,7 +34,7 @@ SCORES = ["ae", "crps", "ae60", "crps60", "hit_0.80", "hit_0.90", "width_0.80"]
 
 
 def run(cut: float, steps: int, threads: int) -> pd.DataFrame:
-    cells = [c for c in to_cells(benchmark_cells(load())) if c.source != "target"]
+    cells = [c for c in to_cells(benchmark_cells(load()))]
     split = assign_splits(cells, ood_sources())
     cal = [cut_at(c, cut) for c in cells if split[c.cell_id] == "calibration"]
     cal = [c for c in cal if len(c.n) >= 6]
@@ -46,7 +46,7 @@ def run(cut: float, steps: int, threads: int) -> pd.DataFrame:
 def collect() -> pd.DataFrame:
     full = pd.concat([pd.read_parquet(RESULTS / "uq" / t / "points.parquet") for t in ("benchmark", "baselines")])
     cuts = pd.concat([pd.read_parquet(f) for f in sorted(OUT.glob("cut_*.parquet"))])
-    full = full[~full.group.str.startswith("target/") & full.method.isin(cuts.method.unique())].assign(cut=60.0)
+    full = full[full.method.isin(cuts.method.unique())].assign(cut=60.0)
     d = pd.concat([cuts, full], ignore_index=True)
     rng, rows = np.random.default_rng(0), []
     for (cut, where), g in d.groupby(["cut", np.where(d.split == "ood", "unseen datasets", "known datasets")]):

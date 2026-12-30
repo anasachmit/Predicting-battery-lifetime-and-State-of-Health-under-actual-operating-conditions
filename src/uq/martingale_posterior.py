@@ -233,7 +233,7 @@ class PFNRolloutRule:
         """Predictive SOH quantiles (B, len(cycles), 7) given imputed values."""
         import torch
 
-        from ..pfn.data import denormalise_soh, normalise
+        from ..pfn.features import denormalise_soh, normalise
         B, m = y_future.shape
         n = np.concatenate([self.n_obs, self.x[:m]])
         y = np.concatenate([np.tile(self.y_obs, (B, 1)), y_future], 1)

@@ -87,7 +87,7 @@ def prior() -> None:
     from src.data.schema import assign_splits, to_cells
     cells = to_cells(benchmark_cells(load()))
     split = assign_splits(cells, ood_sources())
-    ood = [c for c in cells if split[c.cell_id] == "ood" and c.source != "target"]
+    ood = [c for c in cells if split[c.cell_id] == "ood"]
     fig, axes = plt.subplots(1, 2, figsize=(11, 3.9), sharey=True, constrained_layout=True)
     for ax, s in zip(axes, pri):
         y = decay(draws[s][:4000], np.tile(n, (4000, 1)))
@@ -111,7 +111,7 @@ def reliability(tag: str) -> None:
     from src.uq.scoring import LEVELS
     d = pd.read_parquet(RESULTS / "uq" / tag / "points.parquet")
     views = [("In-distribution test cells, all future cycles", d.split != "ood"),
-             ("Unseen datasets, unseen ages (cycle > 2x observed age)", (d.split == "ood") & ~d.group.str.startswith("target/") & (d.rel_age >= OOD_AGE))]
+             ("Unseen datasets, unseen ages (cycle > 2x observed age)", (d.split == "ood") & (d.rel_age >= OOD_AGE))]
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.9), sharey=True, constrained_layout=True)
     for ax, (title, k) in zip(axes, views):
         ax.plot([0, 100], [0, 100], color=MUTED, lw=1, ls=(0, (4, 3)))
@@ -135,7 +135,7 @@ def _setup():
     from src.data.schema import assign_splits, to_cells
     from src.pfn.conditional import load_weights
     from src.uq.forecast import Forecaster, make_task
-    cells = [c for c in to_cells(benchmark_cells(load())) if c.source != "target"]
+    cells = to_cells(benchmark_cells(load()))
     split = assign_splits(cells, ood_sources())
     cal = [c for c in cells if split[c.cell_id] == "calibration"]
     f = Forecaster(HierarchicalPrior.load(RESULTS / CFG["prior"]), load_weights(RESULTS / CFG["checkpoint"]))

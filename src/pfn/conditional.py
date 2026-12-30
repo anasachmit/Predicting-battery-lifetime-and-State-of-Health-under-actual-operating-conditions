@@ -21,9 +21,8 @@ import torch
 import torch.nn as nn
 
 from ..priors.hierarchical import HierarchicalPrior, decay, first_crossing
-from .data import SOH_ECH, SOH_MOY, normalise
-from .model import BatteryPFN, perte_pinball
-from .prior import _x_of
+from .features import SOH_MEAN, SOH_SCALE, normalise
+from .model import BatteryPFN, pinball_loss
 
 N_REF_PTS, N_OWN, M_GRID = 16, 24, 24
 HORIZON, N_MAX = 12.0, 12000.0
@@ -48,39 +47,25 @@ class ConditionalPFN(BatteryPFN):
     def forward(self, x_ref: torch.Tensor, x_req: torch.Tensor,
                 x_own: torch.Tensor | None = None) -> torch.Tensor:
         """(B, Nr, 4), (B, Nq, 3), (B, No, 4) -> quantiles (B, Nq, 7), normalised SOH."""
-        h = [self.enc_ctx(x_ref) + self.marqueur[0]]
+        tokens = [self.context_encoder(x_ref) + self.token_type[0]]
         if x_own is not None:
-            h.append(self.enc_ctx(x_own) + self.marqueur[0] + self.own_marker)
-        h.append(self.enc_req(x_req) + self.marqueur[1])
-        z = torch.cat(h, dim=1)
-        for b in self.blocs:
-            z = b(z)
-        raw = self.tete(self.norme(z[:, -x_req.shape[1]:]))
-        inc = torch.nn.functional.softplus(raw[..., 1:])
-        return torch.cat([raw[..., :1], raw[..., :1] + torch.cumsum(inc, -1)], -1)
-
-
-# The packaged pretrained weights use English layer names for the same network.
-_RENAME = (("token_type", "marqueur"), ("context_encoder", "enc_ctx"), ("query_encoder", "enc_req"),
-           ("blocks.", "blocs."), (".norm1.", ".n1."), (".norm2.", ".n2."), (".attn.", ".att."),
-           ("norm_out.", "norme."), ("head.", "tete."))
-
-
-def _canonical(name: str) -> str:
-    for a, b in _RENAME:
-        name = name.replace(a, b)
-    return name
+            tokens.append(self.context_encoder(x_own) + self.token_type[0] + self.own_marker)
+        tokens.append(self.query_encoder(x_req) + self.token_type[1])
+        return self.decode(tokens, x_req.shape[1])
 
 
 def load_weights(path: Path) -> ConditionalPFN:
     """Load a pretrained BatteryPFN or a fine-tuned ConditionalPFN state dict."""
     ck = torch.load(path, map_location="cpu", weights_only=True)
     net = ConditionalPFN()
-    missing, unexpected = net.load_state_dict(
-        {_canonical(k): v for k, v in ck["state_dict"].items()}, strict=False)
+    missing, unexpected = net.load_state_dict(ck["state_dict"], strict=False)
     if unexpected or set(missing) - {"own_marker"}:
         raise RuntimeError(f"incompatible weights: {missing} {unexpected}")
     return net.eval()
+
+
+def _inverse_kelvin(t: np.ndarray) -> np.ndarray:
+    return 1000.0 / (np.asarray(t, float) + 273.15)
 
 
 def _temperature_shift(rng: np.random.Generator, labs: int, T: np.ndarray, T0: np.ndarray) -> np.ndarray:
@@ -90,8 +75,8 @@ def _temperature_shift(rng: np.random.Generator, labs: int, T: np.ndarray, T0: n
     hinge = rng.random((labs, 1)) < 0.5
 
     def f(t: np.ndarray) -> np.ndarray:
-        x = _x_of(t) / 1000.0
-        return np.where(hinge, ea / R_GAS * np.maximum(_x_of(tb) / 1000.0 - x, 0), -ea / R_GAS * x)
+        x = _inverse_kelvin(t) / 1000.0
+        return np.where(hinge, ea / R_GAS * np.maximum(_inverse_kelvin(tb) / 1000.0 - x, 0), -ea / R_GAS * x)
     return f(T) - f(T0)
 
 
@@ -153,7 +138,7 @@ def synthetic_batch(prior: HierarchicalPrior, labs: int, rng: np.random.Generato
     q = fut[:, extra:]
     return (ref.astype(np.float32), normalise(rep(T, q), rep(C, q), q).astype(np.float32),
             own.astype(np.float32),
-            ((np.clip(y_fut[:, extra:], SOH_FLOOR, 115) - SOH_MOY) / SOH_ECH).astype(np.float32))
+            ((np.clip(y_fut[:, extra:], SOH_FLOOR, 115) - SOH_MEAN) / SOH_SCALE).astype(np.float32))
 
 
 def finetune(net: ConditionalPFN, prior: HierarchicalPrior, steps: int, seed: int,
@@ -168,7 +153,7 @@ def finetune(net: ConditionalPFN, prior: HierarchicalPrior, steps: int, seed: in
         for grp in opt.param_groups:
             grp["lr"] = lr * min(1, (s + 1) / 50) * (0.03 + 0.97 * 0.5 * (1 + np.cos(np.pi * s / steps)))
         ref, xq, own, yq = (torch.from_numpy(a) for a in synthetic_batch(prior, batch, rng))
-        loss = perte_pinball(net(ref, xq, own), yq, net.quantiles)
+        loss = pinball_loss(net(ref, xq, own), yq, net.quantiles)
         opt.zero_grad(set_to_none=True)
         loss.backward()
         nn.utils.clip_grad_norm_(net.parameters(), 1.0)

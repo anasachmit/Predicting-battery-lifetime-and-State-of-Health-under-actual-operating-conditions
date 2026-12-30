@@ -36,7 +36,7 @@ B = 100
 
 def main() -> None:
     cfg = json.loads((ROOT / "configs" / "uq_benchmark.json").read_text())
-    cells = [c for c in to_cells(benchmark_cells(load())) if c.source != "target"]
+    cells = [c for c in to_cells(benchmark_cells(load()))]
     split = assign_splits(cells, ood_sources())
     by_id = {c.cell_id: c for c in cells}
     prior = HierarchicalPrior.load(RESULTS / cfg["prior"])

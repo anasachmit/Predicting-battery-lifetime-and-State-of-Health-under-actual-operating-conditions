@@ -1,9 +1,8 @@
-"""Hierarchical decay prior and the original synthetic-laboratory prior."""
+"""Hierarchical decay prior."""
 import numpy as np
 import pytest
 
 from src.data.schema import Cell
-from src.pfn.generate import generate
 from src.priors.hierarchical import (HYPER_MU, HierarchicalPrior, calibrate, decay, first_crossing,
                                      fit_map, natural)
 
@@ -62,9 +61,3 @@ def test_leakage_guards(fitted):
 def test_first_crossing():
     y = np.array([[100, 90, 70.0], [100, 99, 98]])
     np.testing.assert_allclose(first_crossing(y, np.array([1.0, 2, 3]), 80.0), [2.5, np.inf])
-
-
-def test_original_laboratory_prior_is_reproducible():
-    a, b = generate(2, seed=5), generate(2, seed=5)
-    assert len(a[0]["trajectoires"]) == 6
-    np.testing.assert_array_equal(a[1]["trajectoires"][0]["y"], b[1]["trajectoires"][0]["y"])

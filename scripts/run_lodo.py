@@ -85,7 +85,7 @@ if __name__ == "__main__":
     if a.collect:
         lodo = pd.concat([pd.read_parquet(f) for f in sorted(OUT.glob("*.parquet"))])
         ood = pd.concat([pd.read_parquet(RESULTS / "uq" / t / "points.parquet") for t in ("benchmark", "baselines")])
-        ood = ood[(ood.split == "ood") & ~ood.group.str.startswith("target/") & ood.method.isin(lodo.method.unique())]
+        ood = ood[(ood.split == "ood") & ood.method.isin(lodo.method.unique())]
         d = pd.concat([lodo, ood], ignore_index=True)
         d["dataset"] = d.group.str.split("/").str[0]
         cell = d.groupby(["dataset", "cell_id", "method"])[["ae", "crps", "ae60", "crps60", "hit_0.80", "hit_0.90"]].mean()

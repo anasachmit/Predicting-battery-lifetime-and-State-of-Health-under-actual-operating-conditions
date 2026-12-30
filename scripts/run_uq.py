@@ -97,14 +97,10 @@ def _run(a: tuple) -> tuple[list[dict], list[dict]]:
 def summarise(d: pd.DataFrame, rng: np.random.Generator) -> pd.DataFrame:
     """Mean over cells of per-cell means, with cell-clustered standard errors."""
     old = d.rel_age >= OOD_AGE
-    # The six private target cells set parameter ranges of the prior the network was
-    # pretrained on, so they are reported apart and never in the headline views.
-    leaky = d.group.str.startswith("target/")
     views = {"in-distribution / all future": d.split != "ood",
              "in-distribution / unseen ages": (d.split != "ood") & old,
-             "unseen datasets / all future": (d.split == "ood") & ~leaky,
-             "unseen datasets / unseen ages": (d.split == "ood") & ~leaky & old,
-             "private target cells / all future (not leak-free)": leaky}
+             "unseen datasets / all future": d.split == "ood",
+             "unseen datasets / unseen ages": (d.split == "ood") & old}
     rows = []
     for name, k in views.items():
         for m, g in d[k].groupby("method", sort=False):
@@ -129,7 +125,6 @@ def summarise_rul(r: pd.DataFrame) -> pd.DataFrame:
     o["hit80"] = (o.eol_true >= o.q10) & (o.eol_true <= o.q90)
     o["hit90"] = (o.eol_true >= o.q05) & (o.eol_true <= o.q95)
     o["ape"] = 100 * (np.minimum(o.q50, o.horizon) - o.eol_true).abs() / o.eol_true
-    o = o[~o.group.str.startswith("target/")]
     o["where"] = np.where(o.split == "ood", "unseen datasets", "in-distribution")
     return o.groupby(["where", "method"], sort=False).agg(
         cells=("ape", "size"), cov80=("hit80", "mean"), cov90=("hit90", "mean"),

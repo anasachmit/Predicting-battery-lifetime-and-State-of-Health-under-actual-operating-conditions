@@ -25,7 +25,6 @@ in `data/raw/wheeler/`.
 | `calce` | 13 | LCO; prismatic | 25 | 0.5, 1 | 632–1577 | **OOD** | CC BY 4.0 (repackaged) | [Zenodo][bl], original at [CALCE][ca] [7] |
 | `mich_exp` | 12 of 18 | NMC111; pouch 5 Ah | −5, 25, 45 | 0.2–2 | 103–573 | **OOD** | CC BY 4.0 | [Zenodo][bl], original on [Battery Archive][ba] [6] |
 | `oxford` | 8 | LCO/NCO; pouch 0.74 Ah | 40 | drive cycle, 1C checks | 5001–8201 | **OOD** | ODbL 1.0 | [Oxford ORA][ox] [8] |
-| `target` | 6 | LFP; prismatic 102 Ah | 25–55 | 0.5, 1 | 1375–5356 | **OOD** | **private** | not redistributable, optional |
 
 *Pool* datasets are split by cell. *OOD* datasets are held out entirely.
 
@@ -91,9 +90,8 @@ Schema, one row per cycle:
 * Calibration cells contribute their whole life. Test cells contribute only what precedes the forecast origin.
 * The assignment of every cell is in `results/data/cells_and_splits.csv`.
 
-One caveat: the first-generation prior in `src/pfn/prior.py`, on which the network was *pretrained*, took its parameter
-ranges from all six `target` cells and from SNL-LFP and Wheeler, with no split. The benchmark therefore excludes `target`
-from its headline numbers. For SNL-LFP and Wheeler the pretrained weights carry this weak, range-level information.
+One caveat: the prior on which the network was first *pretrained* took its parameter ranges partly from
+SNL-LFP, Wheeler and a few private cells that are not part of this repository, without a data split.
 
 ## References
 

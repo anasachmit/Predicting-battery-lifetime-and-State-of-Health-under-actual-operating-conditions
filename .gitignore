@@ -29,6 +29,7 @@ results/uq/dev_*/
 results/uq/smoke/
 # exception: the 13 MB pretrained weights the pipeline starts from
 !results/checkpoints/pfn_pretrained.pt
+!results/checkpoints/pfn_conditional.pt
 
 # Temporary files
 *.tmp
@@ -36,3 +37,6 @@ results/uq/smoke/
 *.log
 .DS_Store
 Thumbs.db
+
+# Local only: old code, private-cell results, report
+/private/

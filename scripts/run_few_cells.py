@@ -51,7 +51,7 @@ def _init() -> None:
     from src.priors.hierarchical import HierarchicalPrior
     torch.set_num_threads(1)
     cfg = json.loads((ROOT / "configs" / "uq_benchmark.json").read_text())
-    cells = [c for c in to_cells(benchmark_cells(load())) if c.source != "target"]
+    cells = [c for c in to_cells(benchmark_cells(load()))]
     split = assign_splits(cells, ood_sources())
     cal = [c for c in cells if split[c.cell_id] == "calibration"]
     prior = HierarchicalPrior.load(RESULTS / cfg["prior"])
@@ -150,7 +150,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--draws", type=int, default=6)
     ap.add_argument("--cuts", type=float, nargs="+", default=[90.0, 80.0, 70.0])
-    ap.add_argument("--labs", nargs="+", default=sorted(ood_sources() - {"target"}))
+    ap.add_argument("--labs", nargs="+", default=sorted(ood_sources()))
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--tag", default="")
     a = ap.parse_args()
